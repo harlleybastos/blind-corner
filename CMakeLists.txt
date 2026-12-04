@@ -23,3 +23,9 @@ add_executable(room_test tests/room_test.cpp)
 target_link_libraries(room_test PRIVATE glm::glm)
 
 add_test(NAME room_geometry COMMAND room_test)
+
+add_executable(camera_test tests/camera_test.cpp)
+
+target_link_libraries(camera_test PRIVATE glm::glm)
+
+add_test(NAME camera_motion COMMAND camera_test)

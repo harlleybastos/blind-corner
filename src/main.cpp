@@ -1,6 +1,8 @@
 #include "platform.hpp"
 #include "room_draw.hpp"
 #include <glm/gtc/matrix_transform.hpp>
+#include "camera.hpp"
+
 int main() try {
     const Sdl sdl;
 
@@ -16,12 +18,21 @@ int main() try {
 
     const bool vsync = SDL_GL_SetSwapInterval(1);
 
+    Camera camera;
+
+    require(SDL_SetWindowRelativeMouseMode(window.get(), true));
+
+    auto last = SDL_GetTicksNS();
+
     while (true) {
 
         SDL_Event event{};
 
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) return 0;
+            if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_ESCAPE) return 0;
+
+            if (event.type == SDL_EVENT_MOUSE_MOTION) camera.look(event.motion.xrel, event.motion.yrel);
         }
 
         int width{}, height{};
@@ -36,7 +47,21 @@ int main() try {
 
         const auto projection = glm::perspective(glm::radians(65.0f), static_cast<float>(width) / height, 0.05f, 30.0f);
 
-        const auto view = glm::lookAt(glm::vec3(0, 1.55f, 0.35f), glm::vec3(0, 1.55f, -1), glm::vec3(0, 1, 0));
+        const auto now = SDL_GetTicksNS();
+
+        const float seconds = std::min(static_cast<float>(now - last) * 1e-9f, 0.05f);
+
+        last = now;
+
+        const bool* held = SDL_GetKeyboardState(nullptr);
+
+        const float ahead = static_cast<float>(held[SDL_SCANCODE_W] - held[SDL_SCANCODE_S]);
+
+        const float sideways = static_cast<float>(held[SDL_SCANCODE_D] - held[SDL_SCANCODE_A]);
+
+        camera.walk(ahead, sideways, seconds);
+
+        const auto view = glm::lookAt(camera.eye, camera.eye + camera.forward(), glm::vec3(0, 1, 0));
         room.frame(projection * view, width, height);
         require(SDL_GL_SwapWindow(window.get()));
 
