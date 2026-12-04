@@ -13,13 +13,23 @@ struct RoomDraw {
 
     const GLint matrix;
 
+    const GLint eyeUniform;
+
+    const GLint aimUniform;
+
+    const GLint lightUniform;
+
     GLuint vao{};
 
     GLuint vbo{};
 
     GLsizei count{};
 
-    explicit RoomDraw(const Gl& api) : gl(api), program(link(api, vertexSource, fragmentSource)), matrix(gl.glGetUniformLocation(program, "viewProjection")) {
+    explicit RoomDraw(const Gl& api) : gl(api), program(link(api, vertexSource, fragmentSource)), matrix(gl.glGetUniformLocation(program, "viewProjection")),
+
+        eyeUniform(gl.glGetUniformLocation(program, "eye")),
+        aimUniform(gl.glGetUniformLocation(program, "aim")),
+        lightUniform(gl.glGetUniformLocation(program, "flashlight")) {
         const auto positions = makeRoom();
 
         count = static_cast<GLsizei>(positions.size());
@@ -59,7 +69,7 @@ struct RoomDraw {
     }
 
 
-    void frame(const glm::mat4& viewProjection, int width, int height) const {
+    void frame(const glm::mat4& viewProjection, int width, int height, const glm::vec3& eye, const glm::vec3& aim, bool light) const {
         glViewport(0, 0, width, height);
 
         glClearColor(0.03f, 0.025f, 0.03f, 1.0f);
@@ -67,6 +77,12 @@ struct RoomDraw {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         gl.glUniformMatrix4fv(matrix, 1, GL_FALSE, glm::value_ptr(viewProjection));
+
+        gl.glUniform3fv(eyeUniform, 1, glm::value_ptr(eye));
+
+        gl.glUniform3fv(aimUniform, 1, glm::value_ptr(aim));
+
+        gl.glUniform1i(lightUniform, light);
 
         glDrawArrays(GL_TRIANGLES, 0, count);
     }

@@ -61,6 +61,10 @@ struct Gl {
 
     GL_FN(PFNGLVERTEXATTRIBPOINTERPROC, glVertexAttribPointer)
 
+    GL_FN(PFNGLUNIFORM3FVPROC, glUniform3fv)
+
+    GL_FN(PFNGLUNIFORM1IPROC, glUniform1i)
+
     GL_FN(PFNGLDELETEPROGRAMPROC, glDeleteProgram)
 
     GL_FN(PFNGLDELETEBUFFERSPROC, glDeleteBuffers)
